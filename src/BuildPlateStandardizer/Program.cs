@@ -235,7 +235,7 @@ internal static class Program
                             new("compound", blockEntity.Data.ToDictionary(item => item.Key, item => new BuildplateModel2.BlockEntityEntry(item.Value.Type, item.Value.Value)))
                         )) ?? [],
                         inModel.Entities?.Select(entity => new BuildplateModel2.Entity(
-                            "genoa:" + entity.Name.Substring(entity.Name.IndexOf(':') + 1),
+                            NormalizeEntityName(entity.Name),
                             entity.Position,
                             entity.Rotation,
                             entity.Position,
@@ -431,5 +431,23 @@ internal static class Program
         }
 
         return outBlocks;
+    }
+
+    private static readonly HashSet<string> GenoaEntityNames = new(StringComparer.Ordinal)
+    {
+        "amber_chicken", "bronzed_chicken", "cluck_shroom", "fancy_chicken", "gold_crested_chicken", "midnight_chicken", "skewbald_chicken", "stormy_chicken", "albino_cow", "ashen_cow", "cookie_cow", "cream_cow", "dairy_cow", "moo_bloom", "moolip", "pinto_cow", "sunset_cow", "umbra_cow", "wooly_cow", "dried_mud_pig", "mottled_pig", "mud_pig", "pale_pig", "piebald_pig", "pink_footed_pig", "sooty_pig", "spotted_pig", "albino_rabbit", "blotched_rabbit", "bold_striped_rabbit", "desert_rabbit", "dusky_rabbit", "freckled_rabbit", "harelequin_rabbit", "jumbo_rabbit", "muddy_foot_rabbit", "sable_rabbit", "salt_and_pepper_rabbit", "vested_rabbit", "violet_rabbit", "flecked_sheep", "fuzzy_sheep", "horned_sheep", "inky_sheep", "long_nosed_sheep", "patched_sheep", "rainbow_sheep", "rocky_sheep", "jolly_llama", "glow_squid", "genoa_slime", "genoa_slime_half", "genoa_slime_quarter", "tropical_slime", "furnace_golem", "melon_golem", "bone_spider", "skeleton_wolf", "bouldering_zombie", "lobber_zombie", "viler_witch", "oobe_skeleton", "neutral_dummy", "hostile_dummy",
+    };
+
+    private static string NormalizeEntityName(string name)
+    {
+        var colonIndex = name.IndexOf(':');
+        var shortName = colonIndex >= 0 ? name[(colonIndex + 1)..] : name;
+
+        if (GenoaEntityNames.Contains(shortName))
+        {
+            return "genoa:" + shortName;
+        }
+
+        return colonIndex >= 0 ? name : "minecraft:" + shortName;
     }
 }
